@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanaa Nexus — AI Creative Orchestration Platform</title>
+  <!-- ── Zero-flash theme: runs before any paint ───────────────────────── -->
+  <script>
+    if (localStorage.getItem('theme') === 'dark' ||
+        (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & base ──────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Dark mode CSS variables ───────────────────────────────────────── */
+    :root {
+      --bg:          #f3f4f6;
+      --surface:     #ffffff;
+      --surface2:    #f9fafb;
+      --panel:       #ffffff;
+      --panel2:      #f3f4f6;
+      --border:      rgba(0,0,0,0.08);
+      --border2:     rgba(0,0,0,0.12);
+
+      /* Glassmorphism tokens */
+      --glass-bg:    rgba(255,255,255,0.70);
+      --glass-bg2:   rgba(255,255,255,0.85);
+      --glass-border: rgba(0,0,0,0.08);
+      --glass-blur:  18px;
+
+      --green:       #00965a;
+      --green-dim:   #007a48;
+      --green-glow:  rgba(0,150,90,0.15);
+      --green-lo:    rgba(0,150,90,0.07);
+
+      --blue:        #2563eb;
+      --blue-dim:    #1d4ed8;
+      --blue-lo:     rgba(37,99,235,0.07);
+
+      --violet:      #7c3aed;
+      --violet-lo:   rgba(124,58,237,0.07);
+
+      --amber:       #d97706;
+      --amber-lo:    rgba(217,119,6,0.07);
+
+      --rose:        #dc2626;
+      --rose-lo:     rgba(220,38,38,0.07);
+
+      --text:        #111827;
+      --text-2:      #374151;
+      --text-3:      #9ca3af;
+
+      --radius:      12px;
+      --radius-sm:   8px;
+      --radius-xs:   6px;
+
+      --font:        'Inter', system-ui, sans-serif;
+      --mono:        'JetBrains Mono', ui-monospace, monospace;
+
+      /* Micro-interaction timing */
+      --ease-node: 150ms ease-in-out;
+    }
+
+    /* ── Dark theme overrides ──────────────────────────────────────────── */
+    html.dark {
+      --bg:          #09090f;
+      --surface:     #0f0f1a;
+      --surface2:    #13131f;
+      --panel:       #16162a;
+      --panel2:      #1c1c30;
+      --border:      rgba(255,255,255,0.07);
+      --border2:     rgba(255,255,255,0.12);
+
+      --glass-bg:    rgba(255,255,255,0.04);
+      --glass-bg2:   rgba(255,255,255,0.06);
+      --glass-border: rgba(255,255,255,0.09);
+
+      --green:       #00e87a;
+      --green-dim:   #00b85e;
+      --green-glow:  rgba(0,232,122,0.15);
+      --green-lo:    rgba(0,232,122,0.06);
+
+      --blue:        #4d9fff;
+      --blue-dim:    #2b7de0;
+      --blue-lo:     rgba(77,159,255,0.08);
+
+      --violet:      #a78bfa;
+      --violet-lo:   rgba(167,139,250,0.08);
+
+      --amber:       #fbbf24;
+      --amber-lo:    rgba(251,191,36,0.08);
+
+      --rose:        #f87171;
+      --rose-lo:     rgba(248,113,113,0.08);
+
+      --text:        #f1f0ff;
+      --text-2:      #a8a4c8;
+      --text-3:      #605d80;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background-color 300ms ease-in-out, color 300ms ease-in-out;
+    }
+
+    /* ── Scrollbar ─────────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+    /* ── Ambient background glow (dark mode only) ──────────────────────── */
+    html.dark body::before {
+      content: '';
+      position: fixed;
+      top: -30%;
+      left: -20%;
+      width: 70%;
+      height: 80%;
+      background: radial-gradient(ellipse at center, rgba(0,232,122,0.04) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    html.dark body::after {
+      content: '';
+      position: fixed;
+      bottom: -20%;
+      right: -10%;
+      width: 60%;
+      height: 70%;
+      background: radial-gradient(ellipse at center, rgba(77,159,255,0.04) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    /* Light mode: clean static ambient blobs */
+    html:not(.dark) body::before {
+      content: '';
+      position: fixed;
+      top: -10%;
+      left: 25%;
+      width: 384px;
+      height: 384px;
+      background: radial-gradient(ellipse at center, rgba(37,99,235,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    html:not(.dark) body::after {
+      content: '';
+      position: fixed;
+      bottom: 2.5%;
+      right: 25%;
+      width: 384px;
+      height: 384px;
+      background: radial-gradient(ellipse at center, rgba(0,150,90,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Keyframes ─────────────────────────────────────────────────────── */
+    @keyframes blink    { 0%,100%{opacity:1} 50%{opacity:.2} }
+    @keyframes spin     { to{transform:rotate(360deg)} }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes slideIn  { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes routePop { 0%{transform:scale(.85);opacity:0} 60%{transform:scale(1.04)} 100%{transform:scale(1);opacity:1} }
+    @keyframes nodeDrop { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ── Skeleton pulse (enterprise-grade shimmer) ─────────────────────── */
+    @keyframes skeletonPulse {
+      0%   { opacity: 1; }
+      50%  { opacity: 0.45; }
+      100% { opacity: 1; }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -800px 0; }
+      100% { background-position:  800px 0; }
+    }
+
+    /* ── Utility ───────────────────────────────────────────────────────── */
+    .mono      { font-family: var(--mono); }
+    .blink     { animation: blink 2s ease-in-out infinite; }
+    .hidden    { display: none !important; }
+    .fade-up   { animation: fadeUp .35s ease both; }
+    .slide-in  { animation: slideIn .25s ease both; }
+
+    /* ── Top navigation bar ────────────────────────────────────────────── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9,9,15,0.82);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid var(--glass-border);
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 16px;
+    }
+
+    .topbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .logo-hex {
+      position: relative;
+      width: 28px;
+      height: 28px;
+    }
+
+    .logo-hex svg { width: 28px; height: 28px; }
+
+    .logo-text {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -.2px;
+      color: var(--text);
+    }
+
+    .logo-text span { color: var(--green); }
+
+    .topbar-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--border2);
+      flex-shrink: 0;
+    }
+
+    .topbar-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .topbar-badges::-webkit-scrollbar { display: none; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .5px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border2);
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      color: var(--text-2);
+      flex-shrink: 0;
+    }
+
+    .badge .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .badge.green { border-color: rgba(0,232,122,.2); background: var(--green-lo); color: var(--green); }
+    .badge.blue  { border-color: rgba(77,159,255,.2); background: var(--blue-lo);  color: var(--blue); }
+    .badge.amber { border-color: rgba(251,191,36,.25); background: var(--amber-lo); color: var(--amber); }
+
+    /* ── Route indicator in topbar ─────────────────────────────────────── */
+    #topbar-route {
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    /* ── Main layout ───────────────────────────────────────────────────── */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    /* ── Section headings ──────────────────────────────────────────────── */
+    .section-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      font-family: var(--mono);
+    }
+
+    /* ── Cards — Glassmorphism / Calm Density ──────────────────────────── */
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .card-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-xs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-icon.green  { background: var(--green-lo);  color: var(--green); }
+    .card-icon.blue   { background: var(--blue-lo);   color: var(--blue);  }
+    .card-icon.violet { background: var(--violet-lo); color: var(--violet);}
+    .card-icon.amber  { background: var(--amber-lo);  color: var(--amber); }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--text-2);
+      font-family: var(--mono);
+    }
+
+    /* ── Input pane ────────────────────────────────────────────────────── */
+    .input-pane { display: flex; flex-direction: column; gap: 14px; }
+
+    /* ── Brief textarea ────────────────────────────────────────────────── */
+    .brief-wrap { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+    textarea#brief-input {
+      width: 100%;
+      resize: none;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.7;
+      padding: 12px 14px;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    textarea#brief-input::placeholder { color: var(--text-3); }
+
+    textarea#brief-input:focus {
+      border-color: rgba(0,232,122,.4);
+      box-shadow: 0 0 0 3px rgba(0,232,122,.06);
+    }
+
+    /* ── Preset pills ──────────────────────────────────────────────────── */
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .preset-btn {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all var(--ease-node);
+      border: 1px solid;
+      letter-spacing: .3px;
+    }
+
+    .preset-btn:hover { transform: translateY(-1px); }
+    .preset-btn:active { transform: translateY(0); }
+
+    .preset-btn.green  { border-color: rgba(0,232,122,.3);  color: var(--green);  background: var(--green-lo);  }
+    .preset-btn.blue   { border-color: rgba(77,159,255,.3); color: var(--blue);   background: var(--blue-lo);   }
+    .preset-btn.violet { border-color: rgba(167,139,250,.3);color: var(--violet); background: var(--violet-lo); }
+
+    /* ── Execute button ────────────────────────────────────────────────── */
+    .exec-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 0;
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: .2px;
+      cursor: pointer;
+      border: none;
+      transition: all .2s;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--green-dim), var(--green));
+      color: #051a0c;
+    }
+
+    .exec-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background .2s;
+    }
+
+    .exec-btn:hover::before { background: rgba(255,255,255,.08); }
+    .exec-btn:active { transform: scale(.98); }
+    .exec-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .exec-btn .spin { animation: spin .7s linear infinite; }
+
+    /* ── Pipeline log ──────────────────────────────────────────────────── */
+    .pipeline-log {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 72px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .log-entry {
+      display: flex;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      line-height: 1.5;
+      animation: slideIn .2s ease both;
+    }
+
+    .log-ts   { color: var(--text-3); flex-shrink: 0; }
+    .log-icon { flex-shrink: 0; }
+
+    .log-entry.info    .log-text { color: var(--text-2); }
+    .log-entry.success .log-text { color: var(--green);  }
+    .log-entry.warn    .log-text { color: var(--amber);  }
+    .log-entry.error   .log-text { color: var(--rose);   }
+
+    /* ── Route badge in log ────────────────────────────────────────────── */
+    .route-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      letter-spacing: .5px;
+      animation: routePop .4s cubic-bezier(.34,1.56,.64,1) both;
+    }
+
+    .route-chip.video_production { background: rgba(77,159,255,.12);  border: 1px solid rgba(77,159,255,.25);  color: var(--blue); }
+    .route-chip.social_campaign  { background: rgba(167,139,250,.12); border: 1px solid rgba(167,139,250,.25); color: var(--violet); }
+    .route-chip.audio_ad         { background: rgba(251,191,36,.1);   border: 1px solid rgba(251,191,36,.25);  color: var(--amber); }
+    .route-chip.brand_identity   { background: rgba(0,232,122,.1);    border: 1px solid rgba(0,232,122,.25);   color: var(--green); }
+    .route-chip.general_campaign { background: var(--glass-bg);       border: 1px solid var(--border2);        color: var(--text-2); }
+
+    /* ── Output pane ───────────────────────────────────────────────────── */
+    .output-pane { display: flex; flex-direction: column; gap: 14px; }
+
+    /* ── Blueprint header ──────────────────────────────────────────────── */
+    .blueprint-header {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      animation: fadeUp .3s ease both;
+    }
+
+    .bp-meta {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .bp-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -.3px;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .bp-audience {
+      font-size: 12px;
+      color: var(--blue);
+      text-align: right;
+      max-width: 260px;
+      line-height: 1.4;
+    }
+
+    .bp-footer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .bp-stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-2);
+    }
+
+    .bp-stat .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* ── Error card ────────────────────────────────────────────────────── */
+    .error-card {
+      background: var(--rose-lo);
+      border: 1px solid rgba(248,113,113,.25);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      animation: fadeUp .25s ease both;
+    }
+
+    .error-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 8px;
+    }
+
+    .error-msg   { font-family: var(--mono); font-size: 12px; color: #fca5a5; line-height: 1.6; word-break: break-all; }
+    .error-stage { font-family: var(--mono); font-size: 10px; color: var(--text-3); margin-top: 6px; }
+
+    /* ── Skeleton loader — enterprise-grade pulse ──────────────────────── */
+    .skeleton-block {
+      background: linear-gradient(
+        90deg,
+        rgba(255,255,255,0.04) 0%,
+        rgba(255,255,255,0.09) 40%,
+        rgba(255,255,255,0.04) 80%
+      );
+      background-size: 800px 100%;
+      animation: shimmer 1.6s ease-in-out infinite, skeletonPulse 2s ease-in-out infinite;
+      border-radius: var(--radius-xs);
+    }
+
+    /* ── Skeleton card wrapper — glass style ───────────────────────────── */
+    .skeleton-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeUp .25s ease both;
+    }
+
+    /* ── Narrative node cards — Glassmorphism + micro-interaction ──────── */
+    .node-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      animation: nodeDrop .3s ease both;
+      /* Micro-interaction: subtle scale on hover */
+      transition: transform var(--ease-node), border-color var(--ease-node), box-shadow var(--ease-node);
+    }
+
+    .node-card:hover {
+      transform: scale(1.01);
+      border-color: rgba(255,255,255,0.14);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.22);
+    }
+
+    .node-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--glass-border);
+      cursor: pointer;
+      transition: background var(--ease-node);
+      user-select: none;
+    }
+
+    .node-header:hover { background: rgba(255,255,255,.025); }
+
+    .node-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--green-dim);
+      background: var(--green-lo);
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .node-meta { flex: 1; min-width: 0; }
+
+    .node-top-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .node-id-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+
+    .node-asset-count {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--text-3);
+    }
+
+    .node-theme {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--text-3);
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: transform .2s;
+    }
+
+    .chevron.open { transform: rotate(0deg); }
+    .chevron.closed { transform: rotate(-90deg); }
+
+    /* ── Node body ─────────────────────────────────────────────────────── */
+    .node-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .node-content-text {
+      font-size: 12.5px;
+      color: var(--text-2);
+      line-height: 1.75;
+    }
+
+    /* ── Asset chips ───────────────────────────────────────────────────── */
+    .asset-chip {
+      display: flex;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid;
+      transition: transform var(--ease-node);
+    }
+
+    .asset-chip:hover { transform: translateX(2px); }
+
+    .asset-chip.audio_cue     { border-color: rgba(251,191,36,.2);   background: var(--amber-lo);  }
+    .asset-chip.visual_render { border-color: rgba(77,159,255,.2);   background: var(--blue-lo);   }
+    .asset-chip.ui_element    { border-color: rgba(167,139,250,.2);  background: var(--violet-lo); }
+    .asset-chip.script_block  { border-color: rgba(0,232,122,.2);    background: var(--green-lo);  }
+
+    .asset-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-xs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .audio_cue    .asset-icon { background: rgba(251,191,36,.12);  color: var(--amber);  }
+    .visual_render .asset-icon{ background: rgba(77,159,255,.12);  color: var(--blue);   }
+    .ui_element   .asset-icon { background: rgba(167,139,250,.12); color: var(--violet); }
+    .script_block .asset-icon { background: rgba(0,232,122,.12);   color: var(--green);  }
+
+    .asset-content { flex: 1; min-width: 0; }
+
+    .asset-type-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .asset-type-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .audio_cue    .asset-type-label { color: var(--amber);  }
+    .visual_render .asset-type-label{ color: var(--blue);   }
+    .ui_element   .asset-type-label { color: var(--violet); }
+    .script_block .asset-type-label { color: var(--green);  }
+
+    .asset-marker {
+      font-family: var(--mono);
+      font-size: 9px;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .audio_cue    .asset-marker { background: rgba(251,191,36,.12);  color: var(--amber);  }
+    .visual_render .asset-marker{ background: rgba(77,159,255,.12);  color: var(--blue);   }
+    .ui_element   .asset-marker { background: rgba(167,139,250,.12); color: var(--violet); }
+    .script_block .asset-marker { background: rgba(0,232,122,.12);   color: var(--green);  }
+
+    .asset-desc {
+      font-size: 11.5px;
+      line-height: 1.65;
+    }
+
+    .audio_cue    .asset-desc { color: rgba(251,191,36,.8);   }
+    .visual_render .asset-desc{ color: rgba(77,159,255,.8);   }
+    .ui_element   .asset-desc { color: rgba(167,139,250,.8);  }
+    .script_block .asset-desc { color: rgba(0,232,122,.8);    }
+
+    /* ── Timeline connector ────────────────────────────────────────────── */
+    .nodes-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .node-connector {
+      width: 1px;
+      height: 14px;
+      background: linear-gradient(to bottom, var(--green-dim), transparent);
+      margin-left: 33px;
+      opacity: .4;
+    }
+
+    /* ── Empty state ───────────────────────────────────────────────────── */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 80px 24px;
+      text-align: center;
+      background: var(--glass-bg);
+      border: 1px dashed var(--border2);
+      border-radius: var(--radius);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+    }
+
+    .empty-icon { color: var(--text-3); opacity: .5; }
+
+    .empty-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .empty-sub {
+      font-size: 12px;
+      color: var(--text-3);
+      max-width: 300px;
+      line-height: 1.6;
+    }
+
+    .empty-sub span { color: var(--green); }
+
+    /* ── Agent pipeline visualisation ──────────────────────────────────── */
+    .pipeline-viz {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 12px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .pipeline-viz::-webkit-scrollbar { display: none; }
+
+    .pv-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pv-node {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border2);
+      background: var(--glass-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: all .3s;
+    }
+
+    .pv-node.active {
+      border-color: var(--green-dim);
+      background: var(--green-lo);
+      box-shadow: 0 0 12px rgba(0,232,122,.2);
+    }
+
+    .pv-node.done {
+      border-color: rgba(0,232,122,.4);
+      background: var(--green-lo);
+    }
+
+    .pv-label {
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      white-space: nowrap;
+    }
+
+    .pv-label.active { color: var(--green); }
+
+    .pv-arrow {
+      width: 24px;
+      height: 1px;
+      background: var(--border2);
+      flex-shrink: 0;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .pv-arrow::after {
+      content: '';
+      position: absolute;
+      right: -1px;
+      top: -3px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 3.5px 0 3.5px 5px;
+      border-color: transparent transparent transparent var(--border2);
+    }
+
+    .pv-arrow.active { background: var(--green-dim); }
+    .pv-arrow.active::after { border-color: transparent transparent transparent var(--green-dim); }
+
+    /* ── AI Stack info panel — Gemini ──────────────────────────────────── */
+    .ai-stack {
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ai-item {
+      background: var(--glass-bg2);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xs);
+      padding: 8px 10px;
+      transition: border-color var(--ease-node);
+    }
+
+    .ai-item:hover { border-color: rgba(255,255,255,0.16); }
+
+    .ai-item-label {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 3px;
+    }
+
+    .ai-item-value {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ai-item-value.green  { color: var(--green); }
+    .ai-item-value.blue   { color: var(--blue);  }
+    .ai-item-value.violet { color: var(--violet);}
+
+    /* ── Theme toggle button ───────────────────────────────────────────── */
+    .theme-toggle {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px);
+      /* Force visible icon colour in both modes */
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--ease-node), border-color var(--ease-node), transform var(--ease-node);
+      outline: none;
+    }
+    .theme-toggle svg { pointer-events: none; stroke: currentColor; }
+    .theme-toggle:hover {
+      background: var(--glass-bg2);
+      border-color: var(--border2);
+      transform: rotate(15deg);
+    }
+    .theme-toggle:active { transform: scale(.92) rotate(15deg); }
+    /* Show sun in dark mode, moon in light mode */
+    .theme-toggle .icon-sun  { display: none; }
+    .theme-toggle .icon-moon { display: block; }
+    html.dark .theme-toggle .icon-sun  { display: block; }
+    html.dark .theme-toggle .icon-moon { display: none; }
+
+    /* ── Full-screen loading overlay ───────────────────────────────────── */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      background: rgba(9,9,15,0.55);
+      backdrop-filter: blur(14px) saturate(120%);
+      -webkit-backdrop-filter: blur(14px) saturate(120%);
+      animation: fadeUp .2s ease both;
+    }
+    html:not(.dark) #loading-overlay {
+      background: rgba(243,244,246,0.60);
+    }
+
+    .overlay-spinner {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2.5px solid var(--glass-border);
+      border-top-color: var(--green);
+      animation: spin .85s linear infinite;
+    }
+
+    .overlay-ring {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 1px solid var(--green-lo);
+      animation: spin 2.2s linear infinite reverse;
+    }
+
+    .overlay-spinner-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .overlay-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -.2px;
+    }
+
+    .overlay-subtitle {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+      letter-spacing: .5px;
+      text-align: center;
+      max-width: 280px;
+      line-height: 1.7;
+    }
+
+    .overlay-stages {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .overlay-stage-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border2);
+      transition: background .3s, transform .3s;
+    }
+
+    .overlay-stage-dot.active {
+      background: var(--green);
+      transform: scale(1.4);
+    }
+
+    .overlay-stage-dot.done {
+      background: var(--green-dim);
+    }
+
+    /* ── Input pane blur during loading ────────────────────────────────── */
+    .input-pane {
+      transition: filter 350ms ease, opacity 350ms ease;
+    }
+    .input-pane.processing {
+      filter: blur(3px);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* ── Footer — enterprise redesign ──────────────────────────────────── */
+    .page-footer {
+      position: relative;
+      margin-top: 48px;
+      border-top: 1px solid var(--glass-border);
+      background: var(--glass-bg2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 10;
+      /* bottom status bar removed — replaced with rich footer below */
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .footer-inner { grid-template-columns: 1fr; text-align: center; }
+      .footer-col-right { text-align: center; }
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -.1px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .footer-brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: blink 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .footer-mission {
+      font-size: 11px;
+      color: var(--text-3);
+      line-height: 1.6;
+      max-width: 280px;
+    }
+
+    .footer-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-env-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+
+    .footer-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .footer-tag {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      border: 1px solid;
+    }
+
+    .footer-tag.blue   { background: var(--blue-lo);   border-color: rgba(77,159,255,.25);   color: var(--blue); }
+    html:not(.dark) .footer-tag.blue { border-color: rgba(37,99,235,.3); }
+
+    .footer-tag.violet { background: var(--violet-lo); border-color: rgba(167,139,250,.25); color: var(--violet); }
+
+    .footer-col-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .footer-copy {
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    .footer-sub {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--text-3);
+    }
+
+    .footer-sub span { color: var(--green); }
+
+    .footer-sep { color: var(--border2); }
+
+    /* ── Daraja Financial Gateway card ────────────────────────────────────── */
+    .gateway-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      border: 1px solid rgba(0,168,89,0.30);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp .35s ease both;
+      transition: border-color var(--ease-node), box-shadow var(--ease-node);
+    }
+    .gateway-card:hover {
+      border-color: rgba(0,168,89,0.55);
+      box-shadow: 0 0 28px rgba(0,168,89,0.08);
+    }
+    /* ambient green orb top-right */
+    .gateway-card::before {
+      content: '';
+      position: absolute;
+      top: -24px; right: -24px;
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      background: rgba(0,168,89,0.10);
+      filter: blur(28px);
+      pointer-events: none;
+    }
+
+    .gateway-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .gateway-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gateway-icon {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,168,89,0.30);
+      background: rgba(0,168,89,0.12);
+      display: flex; align-items: center; justify-content: center;
+      color: #00A859;
+      flex-shrink: 0;
+    }
+
+    .gateway-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -.1px;
+    }
+
+    .gateway-live-badge {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .8px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(0,168,89,0.10);
+      border: 1px solid rgba(0,168,89,0.25);
+      color: #00A859;
+      animation: blink 2.4s ease-in-out infinite;
+    }
+
+    .gateway-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+      position: relative; z-index: 1;
+    }
+
+    .gateway-metric {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--glass-bg2);
+      border: 1px solid var(--glass-border);
+      position: relative; overflow: hidden;
+    }
+
+    .gateway-metric.highlight::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,168,89,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .gateway-metric-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 5px;
+    }
+
+    .gateway-metric-value {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .gateway-metric-value.green { color: #00A859; }
+
+    .gateway-payload-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 6px;
+      position: relative; z-index: 1;
+    }
+
+    .gateway-payload-label .status-ok {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: #4d9fff;
+      background: rgba(77,159,255,0.08);
+      border: 1px solid rgba(77,159,255,0.2);
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .gateway-payload {
+      background: rgba(0,0,0,0.35);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #4ade80;
+      line-height: 1.9;
+      margin-bottom: 16px;
+      position: relative; z-index: 1;
+      overflow-x: auto;
+    }
+    html:not(.dark) .gateway-payload {
+      background: rgba(0,0,0,0.06);
+      color: #166534;
+      border-color: rgba(0,0,0,0.10);
+    }
+
+    .gateway-phone-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      position: relative; z-index: 1;
+    }
+
+    .gateway-phone-input {
+      flex: 1;
+      background: var(--glass-bg2);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .gateway-phone-input::placeholder { color: var(--text-3); }
+    .gateway-phone-input:focus {
+      border-color: rgba(0,168,89,.5);
+      box-shadow: 0 0 0 3px rgba(0,168,89,.07);
+    }
+
+    .gateway-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 0;
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      background: linear-gradient(135deg, #007a48, #00A859);
+      color: #ffffff;
+      transition: all .2s;
+      position: relative; z-index: 1;
+      letter-spacing: .1px;
+    }
+    .gateway-btn:hover { filter: brightness(1.08); box-shadow: 0 4px 18px rgba(0,168,89,0.28); }
+    .gateway-btn:active { transform: scale(.98); }
+    .gateway-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; filter: none; }
+    .gateway-btn .spin { animation: spin .7s linear infinite; }
+
+    .gateway-result {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.6;
+      position: relative; z-index: 1;
+      animation: fadeUp .2s ease both;
+    }
+    .gateway-result.success { background: rgba(0,168,89,.08); border: 1px solid rgba(0,168,89,.25); color: #00A859; }
+    .gateway-result.error   { background: var(--rose-lo);    border: 1px solid rgba(248,113,113,.25); color: var(--rose); }
+
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════ LOADING OVERLAY ═══════════════════════════════ -->
+  <div id="loading-overlay">
+    <div class="overlay-spinner-wrap">
+      <div class="overlay-ring"></div>
+      <div class="overlay-spinner"></div>
+    </div>
+    <div class="overlay-title">Sanaa Nexus is orchestrating…</div>
+    <div class="overlay-subtitle" id="overlay-stage-text">Initialising pipeline…</div>
+    <div class="overlay-stages" id="overlay-dots">
+      <div class="overlay-stage-dot" data-stage="0"></div>
+      <div class="overlay-stage-dot" data-stage="1"></div>
+      <div class="overlay-stage-dot" data-stage="2"></div>
+      <div class="overlay-stage-dot" data-stage="3"></div>
+      <div class="overlay-stage-dot" data-stage="4"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════ TOP BAR ══════════════════════════════════════ -->
+  <header class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-hex">
+        <svg viewBox="0 0 28 28" fill="none">
+          <polygon points="14,2 25,8.5 25,19.5 14,26 3,19.5 3,8.5" stroke="#00e87a" stroke-width="1.5" fill="rgba(0,232,122,0.06)"/>
+          <polygon points="14,7 20,10.5 20,17.5 14,21 8,17.5 8,10.5" stroke="#00e87a" stroke-width=".8" stroke-dasharray="2 2" fill="none" opacity=".4"/>
+          <circle cx="14" cy="14" r="2.5" fill="#00e87a"/>
+        </svg>
+      </div>
+      <span class="logo-text">SANAA <span>NEXUS</span></span>
+    </div>
+
+    <div class="topbar-sep"></div>
+
+    <div class="topbar-badges">
+      <div class="badge green">
+        <span class="dot" style="background:var(--green)" ></span>
+        <span class="blink">ENGINE</span>
+        <span>LIVE</span>
+      </div>
+
+      <div class="badge" id="badge-env">
+        <span class="dot blink" id="badge-env-dot" style="background:var(--text-3)"></span>
+        <span>ENV</span>
+        <span id="stat-env">—</span>
+      </div>
+
+      <div class="badge" id="badge-mock">
+        <span class="dot blink" id="mock-dot" style="background:var(--text-3)"></span>
+        <span>MOCK</span>
+        <span id="stat-mock">—</span>
+      </div>
+
+      <div class="badge blue">
+        <span class="dot" style="background:var(--blue)"></span>
+        <span>GEMINI</span>
+        <span id="stat-model">3.5-FLASH</span>
+      </div>
+
+      <div class="badge" style="border-color:rgba(0,232,122,.2);background:var(--green-lo);color:var(--green)">
+        <span class="dot" style="background:var(--green)"></span>
+        <span>PYDANTIC</span>
+        <span>v2 SCHEMA</span>
+      </div>
+
+      <div class="badge" style="border-color:rgba(167,139,250,.2);background:var(--violet-lo);color:var(--violet)">
+        <span class="dot" style="background:var(--violet)"></span>
+        <span>ROUTE</span>
+        <span>&amp; SOLVE</span>
+      </div>
+    </div>
+
+    <div id="topbar-route"></div>
+
+    <!-- Theme toggle -->
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle light/dark theme">
+      <!-- Moon: visible in light mode -->
+      <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.354 15.354A9 9 0 118.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+      </svg>
+      <!-- Sun: visible in dark mode -->
+      <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ══════════════════════ MAIN GRID ════════════════════════════════════ -->
+  <main class="layout">
+
+    <!-- ════════════════ LEFT: INPUT PANE ══════════════════════════════════ -->
+    <aside class="input-pane">
+
+      <!-- Brief input card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon green">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5"/>
+              <path d="M15.5 2.5a2.121 2.121 0 113 3L12 12l-4 1 1-4 6.5-6.5z"/>
+            </svg>
+          </div>
+          <span class="card-title">Creative Brief</span>
+        </div>
+
+        <div class="brief-wrap">
+          <textarea
+            id="brief-input"
+            rows="10"
+            placeholder="Describe your campaign objective, target market, key message, tone of voice, and platform constraints…"
+          ></textarea>
+
+          <div>
+            <p class="section-label" style="margin-bottom:8px">Rapid-Test Presets</p>
+            <div class="preset-row">
+              <button class="preset-btn green"  onclick="fillPreset('kenyan_fintech')">Kenyan Fintech</button>
+              <button class="preset-btn blue"   onclick="fillPreset('saas_launch')">SaaS Launch</button>
+              <button class="preset-btn violet" onclick="fillPreset('ngo_awareness')">NGO Awareness</button>
+            </div>
+          </div>
+
+          <button class="exec-btn" id="exec-btn" onclick="executeOrchestration()">
+            <svg id="exec-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M5 3l14 9-14 9V3z"/>
+            </svg>
+            <span id="exec-label">Execute Orchestration</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Agent pipeline visualisation -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon violet">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+            </svg>
+          </div>
+          <span class="card-title">Route-and-Solve Pipeline</span>
+        </div>
+        <div class="pipeline-viz" id="pipeline-viz">
+          <div class="pv-stage">
+            <div class="pv-node" id="pv-ingest">📥</div>
+            <div class="pv-label" id="pvl-ingest">Ingest</div>
+          </div>
+          <div class="pv-arrow" id="pva-1"></div>
+          <div class="pv-stage">
+            <div class="pv-node" id="pv-router">🧭</div>
+            <div class="pv-label" id="pvl-router">Router</div>
+          </div>
+          <div class="pv-arrow" id="pva-2"></div>
+          <div class="pv-stage">
+            <div class="pv-node" id="pv-guardian">🛡</div>
+            <div class="pv-label" id="pvl-guardian">Guardian</div>
+          </div>
+          <div class="pv-arrow" id="pva-3"></div>
+          <div class="pv-stage">
+            <div class="pv-node" id="pv-gemini">✨</div>
+            <div class="pv-label" id="pvl-gemini">Gemini</div>
+          </div>
+          <div class="pv-arrow" id="pva-4"></div>
+          <div class="pv-stage">
+            <div class="pv-node" id="pv-pydantic">✅</div>
+            <div class="pv-label" id="pvl-pydantic">Pydantic</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Stack info -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon blue">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+          </div>
+          <span class="card-title">AI Stack</span>
+        </div>
+        <div class="ai-stack">
+          <div class="ai-item">
+            <div class="ai-item-label">Generation Model</div>
+            <div class="ai-item-value green" id="ai-model">gemini-3.5-flash</div>
+          </div>
+          <div class="ai-item">
+            <div class="ai-item-label">Schema Engine</div>
+            <div class="ai-item-value violet">Pydantic v2</div>
+          </div>
+          <div class="ai-item">
+            <div class="ai-item-label">Output Format</div>
+            <div class="ai-item-value blue">application/json</div>
+          </div>
+          <div class="ai-item">
+            <div class="ai-item-label">Topology</div>
+            <div class="ai-item-value" style="color:var(--text-2)">Route-and-Solve</div>
+          </div>
+          <div class="ai-item">
+            <div class="ai-item-label">Temperature</div>
+            <div class="ai-item-value" style="color:var(--text-2)">0.4</div>
+          </div>
+          <div class="ai-item">
+            <div class="ai-item-label">Framework</div>
+            <div class="ai-item-value" style="color:var(--text-2)">Flask REST API</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pipeline log -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon amber">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+          </div>
+          <span class="card-title">Pipeline Log</span>
+        </div>
+        <div class="pipeline-log" id="pipeline-log">
+          <div class="log-entry info">
+            <span class="log-ts">—</span>
+            <span class="log-text" style="color:var(--text-3);font-style:italic">Awaiting execution…</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ════════════════ RIGHT: OUTPUT PANE ════════════════════════════════ -->
+    <section class="output-pane">
+
+      <!-- Blueprint header (hidden until result) -->
+      <div id="output-header" class="blueprint-header hidden">
+        <div class="bp-meta">
+          <div>
+            <p class="section-label" style="margin-bottom:6px">Production Blueprint</p>
+            <h2 class="bp-title" id="out-title"></h2>
+          </div>
+          <div>
+            <p class="section-label" style="margin-bottom:6px;text-align:right">Target Audience</p>
+            <p class="bp-audience" id="out-audience"></p>
+          </div>
+        </div>
+        <div class="bp-footer">
+          <div class="bp-stat">
+            <div class="dot"></div>
+            <span>Blueprint validated</span>
+          </div>
+          <div class="bp-stat">
+            <span style="color:var(--green);font-weight:700" id="out-node-count"></span>
+            <span>narrative nodes generated</span>
+          </div>
+          <div class="bp-stat" id="bp-route-stat" style="display:none">
+            <span>Route:</span>
+            <span id="bp-route-value" style="color:var(--blue)"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skeleton loader — enterprise pulse while Gemini API responds -->
+      <div id="skeleton" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+        <!-- Blueprint header skeleton -->
+        <div class="blueprint-header" style="animation:none">
+          <div class="skeleton-block" style="height:10px;width:35%;margin-bottom:10px"></div>
+          <div class="skeleton-block" style="height:22px;width:65%;margin-bottom:6px"></div>
+          <div class="skeleton-block" style="height:14px;width:45%"></div>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--glass-border);display:flex;gap:12px">
+            <div class="skeleton-block" style="height:10px;width:90px"></div>
+            <div class="skeleton-block" style="height:10px;width:60px"></div>
+          </div>
+        </div>
+        <!-- Node card skeletons -->
+        <div class="skeleton-card">
+          <div class="skeleton-block" style="height:10px;width:28%"></div>
+          <div class="skeleton-block" style="height:20px;width:80%"></div>
+          <div class="skeleton-block" style="height:56px;width:100%"></div>
+          <div class="skeleton-block" style="height:56px;width:100%"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-block" style="height:10px;width:28%"></div>
+          <div class="skeleton-block" style="height:20px;width:70%"></div>
+          <div class="skeleton-block" style="height:56px;width:100%"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-block" style="height:10px;width:28%"></div>
+          <div class="skeleton-block" style="height:20px;width:60%"></div>
+          <div class="skeleton-block" style="height:56px;width:100%"></div>
+          <div class="skeleton-block" style="height:56px;width:100%"></div>
+        </div>
+      </div>
+
+      <!-- Error card -->
+      <div id="error-card" class="error-card hidden">
+        <div class="error-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          Orchestration Error
+        </div>
+        <p class="error-msg" id="error-msg"></p>
+        <p class="error-stage" id="error-stage"></p>
+      </div>
+
+      <!-- Nodes container -->
+      <div id="nodes-container" class="nodes-container"></div>
+
+      <!-- Empty state -->
+      <div id="empty-state" class="empty-state">
+        <svg class="empty-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+        <p class="empty-title">No blueprint generated yet</p>
+        <p class="empty-sub">Enter a creative brief and click <span>Execute Orchestration</span> to run the Gemini 3.5 Flash Route-and-Solve pipeline.</p>
+      </div>
+
+      <!-- ══ DARAJA FINANCIAL GATEWAY NODE ═══════════════════════════════════ -->
+      <!-- Rendered below every blueprint. Hidden on empty state. -->
+      <div id="gateway-node" class="gateway-card hidden">
+
+        <div class="gateway-header">
+          <div class="gateway-header-left">
+            <div class="gateway-icon">
+              <!-- M-Pesa currency icon -->
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <span class="gateway-title">Daraja M-Pesa Gateway</span>
+          </div>
+          <span class="gateway-live-badge">SANDBOX LIVE</span>
+        </div>
+
+        <!-- Billing metrics -->
+        <div class="gateway-metrics">
+          <div class="gateway-metric">
+            <div class="gateway-metric-label">Campaign Budget Target</div>
+            <div class="gateway-metric-value">KES 1.2M</div>
+          </div>
+          <div class="gateway-metric highlight">
+            <div class="gateway-metric-label">SaaS Orchestration Fee</div>
+            <div class="gateway-metric-value green">KES 15,000</div>
+          </div>
+        </div>
+
+        <!-- Live STK payload preview — values driven from mpesa.py constants -->
+        <div class="gateway-payload-label">
+          <span>Prepared Payload (mpesa.py)</span>
+          <span class="status-ok">200 OK</span>
+        </div>
+        <div class="gateway-payload" id="gateway-payload-preview">
+          {<br>
+          &nbsp;&nbsp;"BusinessShortCode": "174379",<br>
+          &nbsp;&nbsp;"TransactionType": "CustomerPayBillOnline",<br>
+          &nbsp;&nbsp;"Amount": "15000",<br>
+          &nbsp;&nbsp;"PartyA": "<span id="gateway-payload-phone">2547XXXXXXXX</span>",<br>
+          &nbsp;&nbsp;"CallBackURL": "<span id="gateway-payload-cb">https://sanaanexus.ngrok.app/callback</span>"<br>
+          }
+        </div>
+
+        <!-- Phone input + trigger -->
+        <div class="gateway-phone-row">
+          <input
+            class="gateway-phone-input"
+            id="gateway-phone"
+            type="tel"
+            placeholder="254712345678  (E.164 format)"
+            maxlength="12"
+            oninput="gatewayUpdatePayloadPreview(this.value)"
+          />
+        </div>
+        <button class="gateway-btn" id="gateway-btn" onclick="triggerStkPush()">
+          <svg id="gateway-btn-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+          </svg>
+          <span id="gateway-btn-label">Trigger STK Push Validation</span>
+        </button>
+
+        <!-- Result feedback -->
+        <div id="gateway-result" class="gateway-result hidden"></div>
+
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ══════════════════════ ENTERPRISE FOOTER ══════════════════════════════ -->
+  <footer class="page-footer">
+    <div class="footer-inner">
+
+      <!-- Column 1: Brand & Mission -->
+      <div>
+        <div class="footer-brand">
+          <div class="footer-brand-dot"></div>
+          SANAA NEXUS
+        </div>
+        <p class="footer-mission">
+          Deterministic B2B orchestration engine bridging creative strategy and enterprise execution loops.
+        </p>
+      </div>
+
+      <!-- Column 2: Architecture Environment -->
+      <div class="footer-center">
+        <div class="footer-env-label">Architecture Environment</div>
+        <div class="footer-tags">
+          <span class="footer-tag blue">Google Gemini Live</span>
+          <span class="footer-tag violet">IBM Bob Core</span>
+        </div>
+      </div>
+
+      <!-- Column 3: Compliance & Copyright -->
+      <div class="footer-col-right">
+        <div class="footer-copy">&copy; 2026 Sanaa Nexus. All Rights Reserved.</div>
+        <div class="footer-sub">
+          Engineered for IBM AI Builders Challenge &middot;
+          <span>Zero-Defect Standard</span>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ══════════════════════ TEMPLATES ══════════════════════════════════════ -->
+  <template id="node-tpl">
+    <div class="node-card">
+      <div class="node-header" onclick="toggleNode(this)">
+        <div class="node-badge node-badge-text"></div>
+        <div class="node-meta">
+          <div class="node-top-row">
+            <span class="node-id-label node-id-text"></span>
+            <span class="node-asset-count node-asset-count-text"></span>
+          </div>
+          <div class="node-theme node-theme-text"></div>
+        </div>
+        <svg class="chevron open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </div>
+      <div class="node-body">
+        <div>
+          <p class="section-label" style="margin-bottom:8px">Narrative Content</p>
+          <p class="node-content-text node-content-val"></p>
+        </div>
+        <div>
+          <p class="section-label" style="margin-bottom:8px">Production Assets</p>
+          <div class="node-assets-list" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- ══════════════════════ JAVASCRIPT ════════════════════════════════════ -->
+  <script>
+    // ── Asset SVG icons ──────────────────────────────────────────────────────
+    const ASSET_ICONS = {
+      audio_cue: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+      visual_render: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+      ui_element: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+      script_block: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+    };
+
+    const ASSET_LABELS = {
+      audio_cue: 'Audio Cue',
+      visual_render: 'Visual Render',
+      ui_element: 'UI Element',
+      script_block: 'Script Block',
+    };
+
+    const ROUTE_LABELS = {
+      video_production: '▶ Video Production',
+      social_campaign:  '# Social Campaign',
+      audio_ad:         '♪ Audio Ad',
+      brand_identity:   '◆ Brand Identity',
+      general_campaign: '● General Campaign',
+    };
+
+    // ── Presets ──────────────────────────────────────────────────────────────
+    const PRESETS = {
+      kenyan_fintech: `Design a full 60-second video ad campaign for "Harambee Pay", a Kenyan mobile-first fintech super-app targeting urban professionals aged 22–40. The campaign must cover: brand origin story, app feature walkthrough (M-Pesa integration, group payments, savings vaults), social proof from real user archetypes (tailor, student, fisherman, startup founder), and a conversion-focused CTA with bilingual Swahili/English messaging. Tone: warm, confident, aspirational. Platform: mobile-first 9:16, YouTube pre-roll, and OOH Nairobi.`,
+      saas_launch: `Produce a multi-channel launch campaign for "FlowDesk", a B2B SaaS project management platform targeting 50-200 person engineering teams in East Africa. Campaign must address: pain-point hook (context-switching chaos), core value propositions (async standups, AI sprint planning, GitHub integration), enterprise trust signals, and a 14-day free trial CTA. Tone: precise, technical, confident. Channels: LinkedIn video, product demo landing page, and developer community outreach.`,
+      ngo_awareness: `Create an awareness campaign for a Nairobi-based NGO, "AquaBora", focused on clean water access in underserved peri-urban communities. Campaign requirements: human-impact storytelling, community voice integration, impact metrics visualisation (boreholes drilled, households served), and a donation CTA. Tone: urgent but hopeful, community-centred. Platforms: Facebook/Instagram (East Africa audience), local radio script, and a WhatsApp broadcast message.`,
+    };
+
+    // ── Pipeline stages for animation ────────────────────────────────────────
+    const PV_STAGES = ['ingest', 'router', 'guardian', 'gemini', 'pydantic'];
+
+    // ── State ────────────────────────────────────────────────────────────────
+    let isLoading = false;
+    let pvTimer = null;
+
+    // ── Init ─────────────────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', loadConfig);
+
+    // ── Config fetch ─────────────────────────────────────────────────────────
+    async function loadConfig() {
+      try {
+        const res = await fetch('/api/config');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const cfg = await res.json();
+
+        const envEl = document.getElementById('stat-env');
+        envEl.textContent = (cfg.environment || 'unknown').toUpperCase();
+
+        const mockEl    = document.getElementById('stat-mock');
+        const mockDot   = document.getElementById('mock-dot');
+        const mockBadge = document.getElementById('badge-mock');
+
+        if (cfg.offline_mock_mode) {
+          mockEl.textContent = 'ON';
+          mockEl.style.color = 'var(--amber)';
+          mockDot.style.background = 'var(--amber)';
+          mockBadge.style.borderColor = 'rgba(251,191,36,.25)';
+          mockBadge.style.background  = 'var(--amber-lo)';
+          mockBadge.style.color       = 'var(--amber)';
+        } else {
+          mockEl.textContent = 'OFF';
+          mockEl.style.color = 'var(--green)';
+          mockDot.style.background = 'var(--green)';
+          mockBadge.style.borderColor = 'rgba(0,232,122,.2)';
+          mockBadge.style.background  = 'var(--green-lo)';
+          mockBadge.style.color       = 'var(--green)';
+        }
+
+        // Update model badge and AI stack panel with live model from backend
+        if (cfg.gemini_model) {
+          const modelShort = cfg.gemini_model.replace('gemini-', '').toUpperCase();
+          document.getElementById('stat-model').textContent = modelShort;
+          document.getElementById('ai-model').textContent   = cfg.gemini_model;
+        }
+
+        appendLog('info', 'System config loaded');
+      } catch (err) {
+        appendLog('warn', `Config fetch failed: ${err.message}`);
+      }
+    }
+
+    // ── Preset fill ──────────────────────────────────────────────────────────
+    function fillPreset(key) {
+      const el = document.getElementById('brief-input');
+      el.value = PRESETS[key] || '';
+      el.focus();
+      appendLog('info', `Preset loaded: ${key}`);
+    }
+
+    // ── Main orchestration ───────────────────────────────────────────────────
+    async function executeOrchestration() {
+      if (isLoading) return;
+
+      const brief = document.getElementById('brief-input').value.trim();
+      if (!brief) {
+        showError('Brief cannot be empty. Please describe your campaign.', null);
+        return;
+      }
+
+      setLoading(true);
+      clearOutput();
+      startPipelineAnim();
+      appendLog('info', `Dispatching brief (${brief.length} chars) to Gemini Route-and-Solve pipeline…`);
+
+      try {
+        const res  = await fetch('/api/orchestrate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ brief }),
+        });
+
+        const data = await res.json();
+        // ── Response received: advance overlay to final step now ──────────
+        stopPipelineAnim(true);
+
+        if (!res.ok || data.success === false) {
+          const msg   = data.error || `HTTP ${res.status}`;
+          const stage = data.stage || null;
+          appendLog('error', `Pipeline failure at: ${stage || 'unknown'}`);
+          advanceOverlayToFinal(false);
+          showError(msg, stage);
+          return;
+        }
+
+        const route = data.route || 'general_campaign';
+        appendLog('success', `Blueprint validated — route: ${route}`);
+        // Advance to pydantic step (step 4) then finish after 700ms
+        advanceOverlayToFinal(true);
+        showRouteIndicator(route);
+        renderBlueprint(data);
+
+      } catch (err) {
+        stopPipelineAnim(false);
+        advanceOverlayToFinal(false);
+        appendLog('error', `Network error: ${err.message}`);
+        showError(`Network error: ${err.message}. Is the Flask server running?`, 'network');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // ── Route indicator ──────────────────────────────────────────────────────
+    function showRouteIndicator(route) {
+      const el = document.getElementById('topbar-route');
+      const label = ROUTE_LABELS[route] || route;
+      el.innerHTML = `<div class="route-chip ${route}">${escHtml(label)}</div>`;
+
+      const bpRoute = document.getElementById('bp-route-stat');
+      const bpVal   = document.getElementById('bp-route-value');
+      bpRoute.style.display = 'flex';
+      bpVal.textContent = route.replace('_', ' ');
+    }
+
+    // ── Pipeline animation ───────────────────────────────────────────────────
+    function startPipelineAnim() {
+      let idx = 0;
+      resetPipelineViz();
+
+      pvTimer = setInterval(() => {
+        if (idx > 0) {
+          const prev = PV_STAGES[idx - 1];
+          document.getElementById(`pv-${prev}`).classList.remove('active');
+          document.getElementById(`pv-${prev}`).classList.add('done');
+          document.getElementById(`pvl-${prev}`).classList.remove('active');
+          if (idx <= PV_STAGES.length) {
+            const arrowEl = document.getElementById(`pva-${idx}`);
+            if (arrowEl) arrowEl.classList.add('active');
+          }
+        }
+        if (idx < PV_STAGES.length) {
+          const s = PV_STAGES[idx];
+          document.getElementById(`pv-${s}`).classList.add('active');
+          document.getElementById(`pvl-${s}`).classList.add('active');
+          idx++;
+        } else {
+          clearInterval(pvTimer);
+        }
+      }, 380);
+    }
+
+    function stopPipelineAnim(success) {
+      clearInterval(pvTimer);
+      if (success) {
+        PV_STAGES.forEach(s => {
+          document.getElementById(`pv-${s}`).classList.remove('active');
+          document.getElementById(`pv-${s}`).classList.add('done');
+          document.getElementById(`pvl-${s}`).classList.remove('active');
+        });
+        for (let i = 1; i <= 4; i++) {
+          const a = document.getElementById(`pva-${i}`);
+          if (a) a.classList.add('active');
+        }
+      }
+    }
+
+    function resetPipelineViz() {
+      PV_STAGES.forEach(s => {
+        const node = document.getElementById(`pv-${s}`);
+        const lbl  = document.getElementById(`pvl-${s}`);
+        node.classList.remove('active', 'done');
+        lbl.classList.remove('active');
+      });
+      for (let i = 1; i <= 4; i++) {
+        const a = document.getElementById(`pva-${i}`);
+        if (a) a.classList.remove('active');
+      }
+    }
+
+    // ── Render blueprint ─────────────────────────────────────────────────────
+    function renderBlueprint(data) {
+      const header  = document.getElementById('output-header');
+      const empty   = document.getElementById('empty-state');
+      const nodesC  = document.getElementById('nodes-container');
+      const gateway = document.getElementById('gateway-node');
+
+      document.getElementById('out-title').textContent    = data.project_title   || '(Untitled)';
+      document.getElementById('out-audience').textContent = data.target_audience || '—';
+      const nodes = data.narrative_nodes || [];
+      document.getElementById('out-node-count').textContent = nodes.length;
+
+      header.classList.remove('hidden');
+      empty.classList.add('hidden');
+      nodesC.innerHTML = '';
+
+      appendLog('info', `Rendering ${nodes.length} narrative nodes`);
+
+      nodes.forEach((node, idx) => {
+        if (idx > 0) {
+          const conn = document.createElement('div');
+          conn.className = 'node-connector';
+          nodesC.appendChild(conn);
+        }
+        const card = buildNodeCard(node, idx + 1);
+        card.style.animationDelay = `${idx * 60}ms`;
+        nodesC.appendChild(card);
+      });
+
+      // Show the Financial Gateway node below the blueprint
+      gateway.classList.remove('hidden');
+      // Reset any previous STK result
+      const res = document.getElementById('gateway-result');
+      res.className = 'gateway-result hidden';
+      res.textContent = '';
+      document.getElementById('gateway-phone').value = '';
+      gatewayUpdatePayloadPreview('');
+      appendLog('info', 'Daraja gateway node armed — STK push ready');
+    }
+
+    // ── Build node card ──────────────────────────────────────────────────────
+    function buildNodeCard(node, index) {
+      const tpl   = document.getElementById('node-tpl');
+      const clone = tpl.content.cloneNode(true);
+      const card  = clone.querySelector('.node-card');
+
+      card.querySelector('.node-badge-text').textContent       = String(index).padStart(2, '0');
+      card.querySelector('.node-id-text').textContent          = node.node_id || `node_${index}`;
+      card.querySelector('.node-theme-text').textContent       = node.theme   || '';
+      card.querySelector('.node-content-val').textContent      = node.content || '';
+
+      const assets = node.assets || [];
+      card.querySelector('.node-asset-count-text').textContent = `· ${assets.length} asset${assets.length !== 1 ? 's' : ''}`;
+
+      const list = card.querySelector('.node-assets-list');
+      assets.forEach(a => list.appendChild(buildAssetChip(a)));
+
+      return card;
+    }
+
+    // ── Build asset chip ─────────────────────────────────────────────────────
+    function buildAssetChip(asset) {
+      const type = asset.asset_type || 'script_block';
+      const div  = document.createElement('div');
+      div.className = `asset-chip ${type}`;
+
+      const icon = document.createElement('div');
+      icon.className = 'asset-icon';
+      icon.innerHTML = ASSET_ICONS[type] || '';
+
+      const content = document.createElement('div');
+      content.className = 'asset-content';
+
+      const typeRow = document.createElement('div');
+      typeRow.className = 'asset-type-row';
+
+      const typeLabel = document.createElement('span');
+      typeLabel.className = 'asset-type-label';
+      typeLabel.textContent = ASSET_LABELS[type] || type;
+      typeRow.appendChild(typeLabel);
+
+      if (asset.temporal_marker) {
+        const marker = document.createElement('span');
+        marker.className = 'asset-marker';
+        marker.textContent = asset.temporal_marker;
+        typeRow.appendChild(marker);
+      }
+
+      const desc = document.createElement('p');
+      desc.className = 'asset-desc';
+      desc.textContent = asset.description || '';
+
+      content.appendChild(typeRow);
+      content.appendChild(desc);
+      div.appendChild(icon);
+      div.appendChild(content);
+      return div;
+    }
+
+    // ── Toggle node collapse ─────────────────────────────────────────────────
+    function toggleNode(headerEl) {
+      const body    = headerEl.closest('.node-card').querySelector('.node-body');
+      const chevron = headerEl.querySelector('.chevron');
+      const isOpen  = !body.classList.contains('hidden');
+      if (isOpen) {
+        body.classList.add('hidden');
+        chevron.classList.remove('open');
+        chevron.classList.add('closed');
+      } else {
+        body.classList.remove('hidden');
+        chevron.classList.remove('closed');
+        chevron.classList.add('open');
+      }
+    }
+
+    // ── Error display ────────────────────────────────────────────────────────
+    function showError(message, stage) {
+      const card = document.getElementById('error-card');
+      document.getElementById('error-msg').textContent   = message;
+      document.getElementById('error-stage').textContent = stage ? `Stage: ${stage}` : '';
+      card.classList.remove('hidden');
+      document.getElementById('empty-state').classList.add('hidden');
+    }
+
+    // ── Clear output ─────────────────────────────────────────────────────────
+    function clearOutput() {
+      document.getElementById('output-header').classList.add('hidden');
+      document.getElementById('error-card').classList.add('hidden');
+      document.getElementById('nodes-container').innerHTML = '';
+      document.getElementById('topbar-route').innerHTML   = '';
+      document.getElementById('gateway-node').classList.add('hidden');
+      const bpRoute = document.getElementById('bp-route-stat');
+      if (bpRoute) bpRoute.style.display = 'none';
+    }
+
+    // ── Overlay stage messages — one per pipeline step ────────────────────────
+    // Index 0-4 maps exactly to PV_STAGES: ingest, router, guardian, gemini, pydantic
+    const OVERLAY_MESSAGES = [
+      'Step 1 of 5 — Ingesting creative brief…',
+      'Step 2 of 5 — Routing intent via keyword scoring…',
+      'Step 3 of 5 — Safety gate: checking content…',
+      'Step 4 of 5 — Sanaa Nexus calling Gemini 3.5 Flash…',
+      'Step 5 of 5 — Pydantic v2 validating schema…',
+    ];
+
+    // _overlayStep tracks which dot is currently lit.
+    // Steps 0–2 advance on a short timer (they are instant in the backend).
+    // Step 3 (Gemini call) holds until advanceOverlayToStep(4) is called
+    //   manually after the real API response arrives.
+    let _overlayStep    = -1;
+    let _overlayFastTimer = null;
+
+    function _setOverlayStep(n) {
+      _overlayStep = n;
+      const dots   = document.querySelectorAll('.overlay-stage-dot');
+      const textEl = document.getElementById('overlay-stage-text');
+      dots.forEach((d, i) => {
+        d.classList.remove('active', 'done');
+        if      (i < n)  d.classList.add('done');
+        else if (i === n) d.classList.add('active');
+      });
+      if (textEl && OVERLAY_MESSAGES[n]) textEl.textContent = OVERLAY_MESSAGES[n];
+    }
+
+    function startOverlayStages() {
+      // Reset
+      clearInterval(_overlayFastTimer);
+      _overlayStep = -1;
+      document.querySelectorAll('.overlay-stage-dot')
+              .forEach(d => d.classList.remove('active','done'));
+      const textEl = document.getElementById('overlay-stage-text');
+      if (textEl) textEl.textContent = 'Initialising pipeline…';
+
+      // Advance steps 0 → 1 → 2 at 600ms each (these are genuinely fast).
+      // After step 2 lands we park on step 3 (Gemini) and wait for the real
+      // response — no more automatic ticking from here.
+      let idx = 0;
+      _overlayFastTimer = setInterval(() => {
+        _setOverlayStep(idx);
+        idx++;
+        if (idx > 2) {          // stop after reaching step 2 (guardian)
+          clearInterval(_overlayFastTimer);
+          // Immediately advance to step 3 after a brief pause so the user
+          // clearly sees it land on "Calling Gemini 3.5 Flash…"
+          setTimeout(() => _setOverlayStep(3), 320);
+        }
+      }, 600);
+    }
+
+    // Called externally once the real API response arrives (success or fail)
+    function advanceOverlayToFinal(success) {
+      clearInterval(_overlayFastTimer);
+      if (success) {
+        _setOverlayStep(4);          // pydantic validation step
+        setTimeout(stopOverlayStages, 700);
+      } else {
+        stopOverlayStages();
+      }
+    }
+
+    function stopOverlayStages() {
+      clearInterval(_overlayFastTimer);
+      document.querySelectorAll('.overlay-stage-dot').forEach(d => {
+        d.classList.remove('active');
+        d.classList.add('done');
+      });
+      const textEl = document.getElementById('overlay-stage-text');
+      if (textEl) textEl.textContent = 'Blueprint complete ✓';
+    }
+
+    // ── Loading state — overlay + input blur + skeleton ───────────────────────
+    function setLoading(state) {
+      isLoading = state;
+      const btn       = document.getElementById('exec-btn');
+      const iconEl    = document.getElementById('exec-icon');
+      const labelEl   = document.getElementById('exec-label');
+      const skeleton  = document.getElementById('skeleton');
+      const empty     = document.getElementById('empty-state');
+      const overlay   = document.getElementById('loading-overlay');
+      const inputPane = document.querySelector('.input-pane');
+
+      if (state) {
+        // Button
+        btn.disabled = true;
+        iconEl.outerHTML = `<svg id="exec-icon" class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 11-6.2-8.6" stroke-linecap="round"/></svg>`;
+        labelEl.textContent = 'Orchestrating…';
+        // Skeleton
+        skeleton.classList.remove('hidden');
+        skeleton.style.display = 'flex';
+        empty.classList.add('hidden');
+        // Full-screen overlay
+        overlay.style.display = 'flex';
+        // Left pane blur
+        inputPane.classList.add('processing');
+        // Stage ticker
+        startOverlayStages();
+      } else {
+        // Button
+        btn.disabled = false;
+        const spinEl = document.getElementById('exec-icon');
+        if (spinEl) spinEl.outerHTML = `<svg id="exec-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>`;
+        labelEl.textContent = 'Execute Orchestration';
+        // Skeleton
+        skeleton.classList.add('hidden');
+        skeleton.style.display = 'none';
+        // Hide overlay (brief pause so user sees the ✓)
+        stopOverlayStages();
+        setTimeout(() => { overlay.style.display = 'none'; }, 420);
+        // Restore left pane
+        inputPane.classList.remove('processing');
+      }
+    }
+
+    // ── Pipeline log ─────────────────────────────────────────────────────────
+    function appendLog(level, message) {
+      const log  = document.getElementById('pipeline-log');
+      const old  = log.querySelector('.italic');
+      if (old) old.parentElement.remove();
+
+      const entry = document.createElement('div');
+      entry.className = `log-entry ${level}`;
+
+      const icons = { info: '›', success: '✓', warn: '!', error: '✕' };
+      const ts    = new Date().toTimeString().slice(0, 8);
+
+      entry.innerHTML = `<span class="log-ts">${ts}</span><span class="log-icon">${icons[level] || '›'}</span><span class="log-text">${escHtml(message)}</span>`;
+      log.appendChild(entry);
+
+      while (log.children.length > 10) log.removeChild(log.firstChild);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    // ── Utility ──────────────────────────────────────────────────────────────
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ── Daraja Gateway helpers ────────────────────────────────────────────────
+
+    // Live-update the payload preview as user types their phone number
+    function gatewayUpdatePayloadPreview(val) {
+      const phoneSpan = document.getElementById('gateway-payload-phone');
+      if (phoneSpan) phoneSpan.textContent = val.trim() || '2547XXXXXXXX';
+    }
+
+    async function triggerStkPush() {
+      const phone = document.getElementById('gateway-phone').value.trim();
+      const btn   = document.getElementById('gateway-btn');
+      const label = document.getElementById('gateway-btn-label');
+      const icon  = document.getElementById('gateway-btn-icon');
+      const res   = document.getElementById('gateway-result');
+
+      // Basic validation
+      if (!phone || phone.length < 12) {
+        res.className = 'gateway-result error';
+        res.textContent = '⚠  Enter a valid E.164 phone number — e.g. 254712345678 (12 digits, no +).';
+        res.classList.remove('hidden');
+        return;
+      }
+
+      // Loading state
+      btn.disabled = true;
+      icon.outerHTML = `<svg id="gateway-btn-icon" class="spin" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 11-6.2-8.6" stroke-linecap="round"/></svg>`;
+      label.textContent = 'Dispatching STK Push…';
+      res.className = 'gateway-result hidden';
+      appendLog('info', `STK push → phone=${phone} amount=KES 15,000`);
+
+      try {
+        const response = await fetch('/api/payment/initiate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, amount: 15000, account_ref: 'SANAA-NEXUS-FEE' }),
+        });
+        const data = await response.json();
+
+        if (data.success) {
+          const checkoutId = data.CheckoutRequestID || data.mock_checkout_id || '—';
+          res.className = 'gateway-result success';
+          res.innerHTML =
+            `✓ STK push accepted by Safaricom Daraja API<br>` +
+            `CheckoutRequestID: ${escHtml(checkoutId)}<br>` +
+            (data.mock ? `<span style="opacity:.6">(sandbox mock — no real charge)</span>` : '');
+          appendLog('success', `STK push accepted — CheckoutRequestID: ${checkoutId}`);
+        } else {
+          res.className = 'gateway-result error';
+          res.textContent = `✕  ${data.error || 'STK push failed — check M-Pesa credentials.'}`;
+          appendLog('error', `STK push failed: ${data.error || 'unknown'}`);
+        }
+      } catch (err) {
+        res.className = 'gateway-result error';
+        res.textContent = `✕  Network error: ${err.message}`;
+        appendLog('error', `STK push network error: ${err.message}`);
+      } finally {
+        res.classList.remove('hidden');
+        btn.disabled = false;
+        document.getElementById('gateway-btn-icon').outerHTML =
+          `<svg id="gateway-btn-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>`;
+        label.textContent = 'Trigger STK Push Validation';
+      }
+    }
+
+    // ── Light / Dark theme toggle ─────────────────────────────────────────────
+    document.getElementById('theme-toggle').addEventListener('click', function () {
+      if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      }
+    });
+  </script>
+
+</body>
+</html>

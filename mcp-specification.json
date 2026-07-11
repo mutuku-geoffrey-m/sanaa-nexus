@@ -1,0 +1,21 @@
+{
+  "mcp_version": "1.0.0",
+  "server_name": "Sanaa-Nexus-Route-and-Solve-Agent",
+  "description": "Enterprise creative orchestrator powered by Granite 4.1 and Docling MCP.",
+  "tools": [
+    {
+      "name": "orchestrate_campaign",
+      "description": "Routes a creative brief through Granite 4.1 sub-agents to generate a Pydantic-validated production timeline.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "brief": {
+            "type": "string",
+            "description": "Raw brief or Docling-extracted Chunkless RAG tree."
+          }
+        },
+        "required": ["brief"]
+      }
+    }
+  ]
+}
