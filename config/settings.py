@@ -45,9 +45,10 @@ class Settings:
     )
 
     # ── Flask server ────────────────────────────────────────────────────────
-    FLASK_ENV: str  = os.getenv("FLASK_ENV", "development")
-    FLASK_HOST: str = os.getenv("FLASK_HOST", "0.0.0.0")
-    FLASK_PORT: int = int(os.getenv("FLASK_PORT", "5000"))
+    FLASK_ENV: str        = os.getenv("FLASK_ENV", "development")
+    FLASK_HOST: str       = os.getenv("FLASK_HOST", "127.0.0.1")   # localhost by default
+    FLASK_PORT: int       = int(os.getenv("FLASK_PORT", "5000"))
+    FLASK_SECRET_KEY: str = os.getenv("FLASK_SECRET_KEY", "")
 
     # ── Runtime mode (resolved by validate()) ───────────────────────────────
     ENVIRONMENT: str      = os.getenv("ENVIRONMENT", "development")

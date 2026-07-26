@@ -1192,6 +1192,130 @@
 
     .footer-sep { color: var(--border2); }
 
+    /* ── Prompt helper panel ──────────────────────────────────────────────── */
+    .prompt-helper-wrap {
+      position: relative;
+    }
+
+    .prompt-helper-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .3px;
+      color: var(--text-3);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 0;
+      transition: color .15s;
+    }
+
+    .prompt-helper-toggle:hover { color: var(--blue); }
+
+    .prompt-helper-toggle svg { flex-shrink: 0; }
+
+    .prompt-helper-panel {
+      background: var(--glass-bg2);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-top: 6px;
+      animation: fadeUp .2s ease both;
+    }
+
+    .ph-title {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 10px;
+    }
+
+    .ph-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .ph-row {
+      display: flex;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    .ph-key {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--green);
+      flex-shrink: 0;
+      padding-top: 1px;
+    }
+
+    .ph-val {
+      color: var(--text-2);
+    }
+
+    .ph-divider {
+      height: 1px;
+      background: var(--glass-border);
+      margin-bottom: 10px;
+    }
+
+    .ph-sample-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 6px;
+    }
+
+    .ph-sample {
+      font-size: 11px;
+      color: var(--text-2);
+      line-height: 1.7;
+      background: rgba(0,0,0,0.12);
+      border-radius: var(--radius-xs);
+      padding: 10px 12px;
+      border: 1px solid var(--glass-border);
+    }
+    html:not(.dark) .ph-sample {
+      background: rgba(0,0,0,0.04);
+    }
+
+    .ph-sample strong { color: var(--text); font-weight: 600; }
+
+    .ph-use-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .3px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 1px solid rgba(0,232,122,.3);
+      color: var(--green);
+      background: var(--green-lo);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .ph-use-btn:hover {
+      background: rgba(0,232,122,.12);
+      border-color: rgba(0,232,122,.5);
+    }
+
     /* ── Daraja Financial Gateway card ────────────────────────────────────── */
     .gateway-card {
       background: var(--glass-bg);
@@ -1525,6 +1649,60 @@
             rows="10"
             placeholder="Describe your campaign objective, target market, key message, tone of voice, and platform constraints…"
           ></textarea>
+
+          <!-- ── Prompt Helper ─────────────────────────────────────────── -->
+          <div class="prompt-helper-wrap">
+            <button class="prompt-helper-toggle" id="ph-toggle" onclick="togglePromptHelper()">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              <span id="ph-toggle-label">How to structure a brief</span>
+              <svg id="ph-chevron" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .2s">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+
+            <div id="prompt-helper-panel" class="prompt-helper-panel hidden">
+              <div class="ph-title">Expected Prompt Structure</div>
+              <div class="ph-rows">
+                <div class="ph-row">
+                  <span class="ph-key">Client</span>
+                  <span class="ph-val">Who is the campaign for? Brand name and industry context.</span>
+                </div>
+                <div class="ph-row">
+                  <span class="ph-key">Objective</span>
+                  <span class="ph-val">What is the core goal? e.g., product launch, B2B settlement tier, NGO awareness.</span>
+                </div>
+                <div class="ph-row">
+                  <span class="ph-key">Audience</span>
+                  <span class="ph-val">Who are you speaking to? e.g., enterprise logistics managers, Gen Z urban professionals.</span>
+                </div>
+                <div class="ph-row">
+                  <span class="ph-key">Deliverables</span>
+                  <span class="ph-val">Tell the orchestrator exactly what to generate — tagline, 30-sec video script, LinkedIn posts, radio ad.</span>
+                </div>
+                <div class="ph-row">
+                  <span class="ph-key">Tone</span>
+                  <span class="ph-val">Brand voice and platform constraints — warm / technical / urgent, 9:16 mobile-first, bilingual.</span>
+                </div>
+              </div>
+              <div class="ph-divider"></div>
+              <div class="ph-sample-label">Sample Enterprise Payload — Harambee Pay</div>
+              <div class="ph-sample">
+                <strong>Client:</strong> Harambee Pay &nbsp;·&nbsp; <strong>Campaign:</strong> Border-Free Business Q3 Launch<br>
+                <strong>Brief:</strong> We are launching a new B2B settlement tier that allows local merchants to instantly pay regional suppliers using their existing digital balances with zero cross-border latency. We need a full creative architecture mapped out.<br>
+                <strong>Audience:</strong> Enterprise logistics managers, mid-level SME owners, and cross-border freight operators.<br>
+                <strong>Deliverables:</strong> Master campaign tagline, 30-second digital launch video script, and three distinct social media nodes (LinkedIn, Twitter, Facebook).
+              </div>
+              <button class="ph-use-btn" onclick="useHarambeeSample()">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                Use this sample
+              </button>
+            </div>
+          </div>
+          <!-- ── /Prompt Helper ────────────────────────────────────────── -->
 
           <div>
             <p class="section-label" style="margin-bottom:8px">Rapid-Test Presets</p>
@@ -2416,6 +2594,42 @@
           `<svg id="gateway-btn-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>`;
         label.textContent = 'Trigger STK Push Validation';
       }
+    }
+
+    // ── Prompt Helper ────────────────────────────────────────────────────────
+    const HARAMBEE_SAMPLE = `Client: Harambee Pay
+Campaign: Border-Free Business Q3 Launch
+Brief: We are launching a new B2B settlement tier that allows local merchants to instantly pay regional suppliers using their existing digital balances with zero cross-border latency. We need a full creative architecture mapped out.
+Target Audience: Enterprise logistics managers, mid-level SME owners, and cross-border freight operators.
+Required Deliverables: Master campaign tagline, 30-second digital launch video script, and three distinct social media nodes (LinkedIn, Twitter, Facebook).`;
+
+    function togglePromptHelper() {
+      const panel   = document.getElementById('prompt-helper-panel');
+      const chevron = document.getElementById('ph-chevron');
+      const label   = document.getElementById('ph-toggle-label');
+      const isOpen  = !panel.classList.contains('hidden');
+      if (isOpen) {
+        panel.classList.add('hidden');
+        chevron.style.transform = 'rotate(0deg)';
+        label.textContent = 'How to structure a brief';
+      } else {
+        panel.classList.remove('hidden');
+        chevron.style.transform = 'rotate(180deg)';
+        label.textContent = 'Hide prompt guide';
+      }
+    }
+
+    function useHarambeeSample() {
+      const el = document.getElementById('brief-input');
+      el.value = HARAMBEE_SAMPLE;
+      el.focus();
+      const panel   = document.getElementById('prompt-helper-panel');
+      const chevron = document.getElementById('ph-chevron');
+      const label   = document.getElementById('ph-toggle-label');
+      panel.classList.add('hidden');
+      chevron.style.transform = 'rotate(0deg)';
+      label.textContent = 'How to structure a brief';
+      appendLog('info', 'Harambee Pay sample brief loaded');
     }
 
     // ── Light / Dark theme toggle ─────────────────────────────────────────────

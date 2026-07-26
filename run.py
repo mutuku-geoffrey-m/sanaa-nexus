@@ -17,6 +17,7 @@ POST /api/payment/callback
 """
 
 import logging
+import os
 
 from flask import Flask, jsonify, render_template, request
 
@@ -34,7 +35,15 @@ logger = logging.getLogger(__name__)
 
 # ── Application bootstrap ────────────────────────────────────────────────────
 app = Flask(__name__)
+# Secret key is required for Flask session integrity.  Must be set via
+# FLASK_SECRET_KEY env var before deployment.  Falls back to a random value
+# that changes on every restart (safe for stateless APIs, but sessions will
+# not survive a server restart).
+app.secret_key = os.getenv("FLASK_SECRET_KEY") or os.urandom(32)
 orchestrator = CreativeOrchestrator()
+
+# ── Security constants ────────────────────────────────────────────────────────
+_BRIEF_MAX_CHARS = 10_000   # prevent oversized payloads reaching Gemini
 
 
 # ── Routes ───────────────────────────────────────────────────────────────────
@@ -50,10 +59,10 @@ def api_config():
     """
     Expose non-sensitive runtime configuration to the frontend.
     Used by the SPA status bar to reflect live backend state.
+    flask_env is intentionally omitted — it is an internal deployment detail.
     """
     return jsonify({
         "environment": Settings.ENVIRONMENT,
-        "flask_env": Settings.FLASK_ENV,
         "offline_mock_mode": Settings.OFFLINE_MOCK_MODE,
         "gemini_model": Settings.GEMINI_MODEL,
     }), 200
@@ -96,6 +105,22 @@ def orchestrate():
                 400,
             )
 
+        if len(brief) > _BRIEF_MAX_CHARS:
+            logger.warning(
+                "[API] /api/orchestrate — brief exceeds max length (%d > %d chars). Rejected.",
+                len(brief), _BRIEF_MAX_CHARS,
+            )
+            return (
+                jsonify({
+                    "success": False,
+                    "error": (
+                        f"Brief exceeds the maximum allowed length of "
+                        f"{_BRIEF_MAX_CHARS:,} characters."
+                    ),
+                }),
+                400,
+            )
+
         logger.info(
             "[API] /api/orchestrate — processing brief of %d characters.", len(brief)
         )
@@ -107,7 +132,7 @@ def orchestrate():
         return (
             jsonify({
                 "success": False,
-                "error": f"Internal server error: {exc}",
+                "error": "An internal server error occurred. Check server logs for details.",
                 "stage": "flask_route",
             }),
             500,
@@ -155,7 +180,7 @@ def payment_initiate():
 
     except Exception as exc:  # noqa: BLE001
         logger.exception("[API] /api/payment/initiate — unhandled exception: %s", exc)
-        return jsonify({"success": False, "error": f"Internal server error: {exc}"}), 500
+        return jsonify({"success": False, "error": "An internal server error occurred. Check server logs for details."}), 500
 
 
 @app.route("/api/payment/callback", methods=["POST"])
@@ -209,6 +234,14 @@ def payment_callback():
 if __name__ == "__main__":
     Settings.validate()
 
+    # Warn if the secret key placeholder has not been replaced.
+    if app.secret_key in (b"change-this-to-a-random-secret-before-running",
+                          "change-this-to-a-random-secret-before-running"):
+        logger.warning(
+            "[STARTUP] ⚠  FLASK_SECRET_KEY is using the default placeholder. "
+            "Set a strong random secret in .env.development before any network exposure."
+        )
+
     logger.info(
         "[STARTUP] Sanaa Nexus starting. env=%s host=%s port=%d mock_mode=%s",
         Settings.FLASK_ENV,
@@ -217,9 +250,12 @@ if __name__ == "__main__":
         Settings.OFFLINE_MOCK_MODE,
     )
 
+    # debug=False always — Flask debug mode enables the Werkzeug interactive
+    # debugger which provides arbitrary code execution to anyone who can reach
+    # the server.  Reloader is also disabled to prevent double-initialization.
     app.run(
         host=Settings.FLASK_HOST,
         port=Settings.FLASK_PORT,
-        debug=(Settings.FLASK_ENV == "development"),
+        debug=False,
         use_reloader=False,
     )

@@ -246,7 +246,41 @@ python run.py
 
 The server starts at **`http://127.0.0.1:5000`**. Open that URL in a browser to access the Sanaa Nexus SPA. Enter a creative brief and click **Execute Orchestration** to trigger the live Gemini 3.5 Flash Route-and-Solve pipeline.
 
-> **No API key?** Leave `GEMINI_API_KEY=pending_gemini_api_key` (the `.env.example` default). The system automatically activates `OFFLINE_MOCK_MODE` and returns a fully-validated deterministic **Harambee Pay** blueprint — 4 narrative nodes, all four asset types, zero network access required. The amber `MOCK ON` badge appears in the status bar.
+---
+
+### 🏗️ Expected Prompt Structure
+
+Sanaa Nexus parses free-form natural language into a validated `CreativeBlueprint` JSON contract. The orchestrator performs best when your brief contains these five components:
+
+| Component | What to provide |
+|---|---|
+| **Client / Brand** | Who is the campaign for? Brand name and industry context. |
+| **Business Objective** | What is the core goal? e.g., product launch, B2B settlement tier, NGO awareness drive. |
+| **Target Audience** | Who are you speaking to? e.g., enterprise logistics managers, Gen Z urban professionals. |
+| **Specific Deliverables** | Tell the orchestrator exactly what nodes to generate — master tagline, 30-sec video script, LinkedIn posts, radio ad script. |
+| **Tone / Constraints** | Brand voice and platform rules — warm / technical / urgent, 9:16 mobile-first, bilingual Swahili/English. |
+
+> You do not need to use a rigid template. The intent router classifies free-form prose automatically. Richer context = more precisely routed, more tightly validated output.
+
+---
+
+### 💡 How to Test / Sample Input Brief
+
+A **"How to structure a brief"** toggle is built directly into the UI — click it below the text box to expand the prompt guide and load the sample payload with one click.
+
+To test manually, paste the following into the brief input and click **Execute Orchestration**:
+
+```
+Client: Harambee Pay
+Campaign: Border-Free Business Q3 Launch
+Brief: We are launching a new B2B settlement tier that allows local merchants to instantly pay regional suppliers using their existing digital balances with zero cross-border latency. We need a full creative architecture mapped out.
+Target Audience: Enterprise logistics managers, mid-level SME owners, and cross-border freight operators.
+Required Deliverables: Master campaign tagline, 30-second digital launch video script, and three distinct social media nodes (LinkedIn, Twitter, Facebook).
+```
+
+> **No API key?** Leave `GEMINI_API_KEY` at its default placeholder value. The system activates `OFFLINE_MOCK_MODE` automatically and returns a fully-validated deterministic **Harambee Pay** blueprint — 4 narrative nodes, all four asset types, zero network access required.
+
+---
 
 ### API Endpoints
 
